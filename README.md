@@ -1,25 +1,23 @@
-travel-planner/
-├── controllers/
-│   ├── authController.js
-│   ├── itineraryController.js
-│   └── ...
-├── models/
-│   ├── User.js
-│   ├── Itinerary.js
-│   ├── Attraction.js
-│   └── ...
-├── routes/
-│   ├── authRoutes.js
-│   ├── itineraryRoutes.js
-│   └── ...
-├── services/
-│   ├── recommendationService.js
-│   ├── externalApiService.js
-│   └── ...
-├── utils/
-│   ├── validation.js
-│   └── ...
-├── .env
-├── app.js
-├── package.json
-└── README.md
+# Tiyul.AI Angular 20 Demo
+
+מטרה: דמו רץ של אנגולר 20 עם שרת Node, שמדמה מתכנן טיולים בסיסי.
+זה שלד מקצועי, ניתן להרחבה כדי להגיע לשוויון תכונות מול Base44.
+
+## הפעלה
+1. התקן Node 18 ומעלה.
+2. הרץ:
+```bash
+npm install
+npm run dev
+```
+הדפדפן: http://localhost:5173
+שרת API: http://localhost:3000
+
+## בנייה לפרודקשן
+```bash
+npm run build
+```
+קבצי ה־dist נוצרים ב־client/dist, השרת יכול להגישם סטטית אם תרצה.
+
+## קונפיג
+קובץ server/.env משתמש במפתחות דמה. החלף לפי ספקים אמיתיים בהמשך.
