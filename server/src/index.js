@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import { nanoid } from 'nanoid'
+import OpenAI from 'openai'
 
 dotenv.config()
 
@@ -10,9 +11,10 @@ app.use(cors())
 app.use(express.json())
 
 const db = new Map()
+const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true })
+  res.json({ ok: true, llm: Boolean(openai) })
 })
 
 app.post('/api/itineraries', (req, res) => {
@@ -27,14 +29,23 @@ app.get('/api/itineraries/:id', (req, res) => {
   res.json({ id: req.params.id, plan })
 })
 
-// Simple assistant stub. Replace with real LLM later.
 app.post('/api/assist', async (req, res) => {
-  const q = String(req.body?.question || '').toLowerCase()
-  let answer = 'לא נמצאה תשובה.'
-  if (q.includes('פריז')) answer = 'לפריז מומלץ 3 ימים. לובר, מגדל אייפל, מונמרטר.'
-  else if (q.includes('רומא')) answer = 'ברומא 3 ימים. קולוסיאום, פנתיאון, טרסטוורה.'
-  else answer = 'הכנס ספקי נתונים ו־LLM כדי לקבל תשובה חכמה.'
-  res.json({ answer })
+  const q = String(req.body?.question || '')
+  try {
+    if (!openai) return res.json({ answer: 'הגדר OPENAI_API_KEY כדי לאפשר מענה חכם.' })
+    const sys = 'אתה עוזר תיירותי תמציתי בעברית. ענה בנקודות קצרות.'
+    const chat = await openai.chat.completions.create({
+      model: 'gpt-4o-mini',
+      messages: [
+        { role: 'system', content: sys },
+        { role: 'user', content: q }
+      ]
+    })
+    const answer = chat.choices?.[0]?.message?.content || 'לא נמצאה תשובה.'
+    res.json({ answer })
+  } catch (e) {
+    res.status(500).json({ error: 'llm_error', detail: String(e) })
+  }
 })
 
 const port = process.env.PORT || 3000
