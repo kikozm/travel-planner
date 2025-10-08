@@ -1,0 +1,12 @@
+{
+  "name": "tiyul-ai-angular20-demo",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "postinstall": "npm --workspaces install",
+    "dev": "npm run dev -w client & npm start -w server",
+    "build": "npm run build -w client",
+    "start": "npm start -w server"
+  }
+}
